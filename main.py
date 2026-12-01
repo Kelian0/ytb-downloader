@@ -106,8 +106,6 @@ class YouTubeDownloaderApp(ctk.CTk):
         ctk.set_default_color_theme("blue")
 
         self.title("YouTube Downloader")
-        self.geometry("720x720")
-        self.minsize(640, 680)
 
         self.config_data = load_config()
         self.is_downloading = False
@@ -115,6 +113,12 @@ class YouTubeDownloaderApp(ctk.CTk):
         self.thumbnail_image = None
 
         self._build_ui()
+
+        self.update_idletasks()
+        min_w = max(640, self.winfo_reqwidth() + 20)
+        min_h = self.winfo_reqheight() + 20
+        self.minsize(min_w, min_h)
+        self.geometry(f"{max(720, min_w)}x{max(720, min_h)}")
 
     def _build_ui(self) -> None:
         self.grid_columnconfigure(0, weight=1)
@@ -127,13 +131,12 @@ class YouTubeDownloaderApp(ctk.CTk):
         ctk.CTkLabel(
             header_frame,
             text="YouTube Downloader",
-            font=ctk.CTkFont(size=24, weight="bold"),
+            font=ctk.CTkFont(size=26, weight="bold"),
         ).pack(anchor="w")
 
         ctk.CTkLabel(
             header_frame,
             text="Download videos or MP3 audio with custom quality and output settings.",
-            font=ctk.CTkFont(size=13),
             text_color=("gray40", "gray65"),
         ).pack(anchor="w", pady=(2, 0))
 
@@ -145,7 +148,6 @@ class YouTubeDownloaderApp(ctk.CTk):
         ctk.CTkLabel(
             url_frame,
             text="Video URL",
-            font=ctk.CTkFont(size=13, weight="bold"),
         ).grid(row=0, column=0, columnspan=2, padx=14, pady=(10, 4), sticky="w")
 
         self.url_entry = ctk.CTkEntry(
@@ -177,7 +179,6 @@ class YouTubeDownloaderApp(ctk.CTk):
             height=90,
             fg_color=("gray82", "gray22"),
             corner_radius=8,
-            font=ctk.CTkFont(size=12),
             text_color=("gray45", "gray60"),
         )
         self.thumb_label.grid(row=0, column=0, rowspan=2, padx=14, pady=12, sticky="w")
@@ -185,17 +186,15 @@ class YouTubeDownloaderApp(ctk.CTk):
         self.preview_title = ctk.CTkLabel(
             self.preview_frame,
             text="Paste a URL and click 'Fetch Info' to preview the video.",
-            font=ctk.CTkFont(size=14, weight="bold"),
             anchor="w",
             justify="left",
-            wraplength=420,
+            wraplength=440,
         )
         self.preview_title.grid(row=0, column=1, padx=(0, 14), pady=(14, 2), sticky="sw")
 
         self.preview_meta = ctk.CTkLabel(
             self.preview_frame,
             text="",
-            font=ctk.CTkFont(size=12),
             text_color=("gray40", "gray65"),
             anchor="w",
         )
@@ -209,7 +208,6 @@ class YouTubeDownloaderApp(ctk.CTk):
         ctk.CTkLabel(
             format_frame,
             text="Format & Quality",
-            font=ctk.CTkFont(size=13, weight="bold"),
         ).grid(row=0, column=0, padx=14, pady=(10, 6), sticky="w")
 
         self.format_var = ctk.StringVar(value=FORMAT_OPTIONS[0])
@@ -228,7 +226,6 @@ class YouTubeDownloaderApp(ctk.CTk):
         ctk.CTkLabel(
             output_frame,
             text="Output Destination",
-            font=ctk.CTkFont(size=13, weight="bold"),
         ).grid(row=0, column=0, columnspan=2, padx=14, pady=(10, 4), sticky="w")
 
         self.folder_entry = ctk.CTkEntry(output_frame, height=34)
@@ -250,7 +247,6 @@ class YouTubeDownloaderApp(ctk.CTk):
         ctk.CTkLabel(
             output_frame,
             text="File Name (optional — extension added automatically)",
-            font=ctk.CTkFont(size=12),
             text_color=("gray40", "gray65"),
         ).grid(row=2, column=0, columnspan=2, padx=14, pady=(2, 4), sticky="w")
 
@@ -269,7 +265,6 @@ class YouTubeDownloaderApp(ctk.CTk):
         self.status_label = ctk.CTkLabel(
             action_frame,
             text="Ready",
-            font=ctk.CTkFont(size=12),
             text_color=("gray40", "gray65"),
             anchor="w",
         )
@@ -283,14 +278,13 @@ class YouTubeDownloaderApp(ctk.CTk):
             action_frame,
             text="Download",
             height=42,
-            font=ctk.CTkFont(size=15, weight="bold"),
             command=self.start_download,
         )
         self.download_btn.grid(row=2, column=0, sticky="ew")
 
     def browse_folder(self) -> None:
         current = self.folder_entry.get().strip() or get_default_downloads_dir()
-        selected = filedialog.askdirectory(initialdir=current, title="Select Output Folder")
+        selected = pick_directory(current)
         if selected:
             self.folder_entry.delete(0, "end")
             self.folder_entry.insert(0, selected)
